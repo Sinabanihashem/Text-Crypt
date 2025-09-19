@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رمزنگار پیشرفته — Crypto Lab</title>
+<style>
+:root{
+  --bg:#f0f4f8;
+  --card:#ffffff;
+  --text:#0f172a;
+  --muted:#64748b;
+  --accent:#0ea5e9;
+  --accent2:#3b82f6;
+  --radius:12px;
+  --shadow:0 4px 20px rgba(0,0,0,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:"Vazirmatn",Inter,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  padding:20px;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+}
+.wrap{width:100%;max-width:960px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;}
+h1{font-size:22px}
+p.lead{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 340px;gap:20px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+
+.card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:20px;
+  box-shadow:var(--shadow);
+  border:1px solid #e2e8f0;
+}
+
+label{display:block;margin-bottom:6px;color:var(--muted);font-size:13px}
+select,input[type="number"],textarea,.btn{
+  font-size:14px;border-radius:10px;border:1px solid #cbd5e1;
+}
+select,input[type="number"]{padding:8px 10px;background:var(--bg);color:var(--text);}
+textarea{
+  width:100%;min-height:150px;padding:12px;background:var(--bg);
+  resize:vertical;color:var(--text);border:1px dashed #cbd5e1;
+}
+.btn{
+  cursor:pointer;border:0;padding:10px 14px;font-weight:600;color:#fff;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  border-radius:10px;box-shadow:0 3px 10px rgba(59,130,246,0.3);
+  transition:all .2s ease;
+}
+.btn:hover{box-shadow:0 5px 14px rgba(59,130,246,0.35);transform:translateY(-1px);}
+.btn:active{transform:scale(.97);}
+.result{
+  min-height:120px;padding:14px;border-radius:10px;background:#f1f5f9;
+  font-family:monospace;white-space:pre-wrap;word-break:break-word;
+}
+.chip{
+  background:#f1f5f9;padding:6px 10px;border-radius:8px;font-size:13px;color:var(--muted);
+  border:1px solid #e2e8f0;margin-bottom:5px;
+}
+footer{margin-top:12px;color:var(--muted);font-size:13px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>رمزنگار پیشرفته — Crypto Lab</h1>
+    <p class="lead">Base64, Caesar, ROT13, Morse, Reverse, Hex, Binary, Atbash, URL, Base32</p>
+  </div>
+  <div class="meta" style="display:flex;gap:6px;flex-wrap:wrap;">
+    <div class="chip">100% client-side</div>
+    <div class="chip" id="time">بارگذاری...</div>
+  </div>
+</header>
+<div class="grid">
+<div class="card">
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
+    <div style="min-width:150px">
+      <label for="algo">الگوریتم</label>
+      <select id="algo">
+        <option value="base64">Base64</option>
+        <option value="caesar">Caesar Cipher</option>
+        <option value="rot13">ROT13</option>
+        <option value="morse">Morse Code</option>
+        <option value="reverse">Reverse Text</option>
+        <option value="hex">Hex</option>
+        <option value="binary">Binary</option>
+        <option value="atbash">Atbash</option>
+        <option value="url">URL Encode</option>
+        <option value="base32">Base32</option>
+      </select>
+    </div>
+    <div id="caesar-settings" style="display:none;">
+      <label for="shift">شیفت (عدد)</label>
+      <input id="shift" type="number" value="3" min="-25" max="25">
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" id="encodeBtn">رمزگذاری</button>
+      <button class="btn" id="decodeBtn" style="background:linear-gradient(90deg,#f97316,#ef4444)">رمزگشایی</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-left:auto;">
+      <button class="btn" id="swapBtn" style="background:#e2e8f0;color:var(--text)">جابجایی</button>
+      <button class="btn" id="clearBtn" style="background:#e2e8f0;color:var(--text)">پاک کن</button>
+    </div>
+  </div>
+
+  <div style="margin-top:12px;">
+    <label for="input">ورودی</label>
+    <textarea id="input" placeholder="متن یا کد را اینجا قرار بده..." autofocus></textarea>
+  </div>
+
+  <div style="margin-top:12px;">
+    <label>خروجی</label>
+    <div class="result" id="output" aria-live="polite"></div>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap;">
+    <button class="btn" id="copyBtn">کپی خروجی</button>
+    <button class="btn" id="downloadBtn" style="background:#e2e8f0;color:var(--text)">دانلود txt</button>
+  </div>
+</div>
+
+<aside class="card">
+  <div>
+    <h3>پیش‌نمایش</h3>
+    <div class="chip" id="previewHint">الگوریتم را انتخاب کن و نتیجه را اینجا ببین</div>
+  </div>
+  <div>
+    <h3>ابزارک‌ها</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" id="example1" style="background:#e2e8f0;color:var(--text)">مثال: Hello</button>
+      <button class="btn" id="example2" style="background:#e2e8f0;color:var(--text)">مثال: سلام دنیا</button>
+      <button class="btn" id="example3" style="background:#e2e8f0;color:var(--text)">مثال: https://</button>
+    </div>
+  </div>
+  <footer>ساخته‌شده با ❤️ — میر سینا بنی هاشم</footer>
+</aside>
+</div>
+</div>
+
+<script>
+// زمان
+const timeEl=document.getElementById('time');
+function updateTime(){timeEl.textContent=new Date().toLocaleString('fa-IR');}
+updateTime();setInterval(updateTime,60000);
+
+// المان‌ها
+const inputEl=document.getElementById('input');
+const outputEl=document.getElementById('output');
+const algoEl=document.getElementById('algo');
+const shiftEl=document.getElementById('shift');
+const caesarSettings=document.getElementById('caesar-settings');
+const encodeBtn=document.getElementById('encodeBtn');
+const decodeBtn=document.getElementById('decodeBtn');
+const copyBtn=document.getElementById('copyBtn');
+const downloadBtn=document.getElementById('downloadBtn');
+const swapBtn=document.getElementById('swapBtn');
+const clearBtn=document.getElementById('clearBtn');
+const previewHint=document.getElementById('previewHint');
+const examples=[document.getElementById('example1'),document.getElementById('example2'),document.getElementById('example3')];
+
+// الگوریتم‌ها
+function base64Encode(s){try{return btoa(unescape(encodeURIComponent(s)));}catch(e){return'خطا';}}
+function base64Decode(s){try{return decodeURIComponent(escape(atob(s)));}catch(e){return'خطا';}}
+
+function caesarShiftChar(c,shift){
+  const isUpper=c>='A'&&c<='Z';const isLower=c>='a'&&c<='z';
+  if(!isUpper&&!isLower)return c;
+  const base=isUpper?65:97;
+  return String.fromCharCode(base+((c.charCodeAt(0)-base+shift+26)%26));
+}
+function caesarEncode(s,shift){return s.split('').map(c=>caesarShiftChar(c,shift)).join('');}
+function caesarDecode(s,shift){return caesarEncode(s,-shift);}
+function rot13(s){return s.replace(/[A-Za-z]/g,c=>{const base=(c<='Z')?65:97;return String.fromCharCode(((c.charCodeAt(0)-base+13)%26)+base);});}
+function reverseText(s){return s.split('').reverse().join('');}
+
+// Morse
+const MORSE_MAP={'A':'.-','B':'-...','C':'-.-.','D':'-..','E':'.','F':'..-.','G':'--.','H':'....','I':'..','J':'.---','K':'-.-','L':'.-..','M':'--','N':'-.','O':'---','P':'.--.','Q':'--.-','R':'.-.','S':'...','T':'-','U':'..-','V':'...-','W':'.--','X':'-..-','Y':'-.--','Z':'--..','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.','.':'.-.-.-',',':'--..--','?':'..--..','!':'-.-.--','/':'-..-.','(':'-.--.',')':'-.--.-'};
+const REVERSE_MORSE={};for(const k in MORSE_MAP)REVERSE_MORSE[MORSE_MAP[k]]=k;
+function morseEncode(t){return t.toUpperCase().split(' ').map(w=>w.split('').map(c=>MORSE_MAP[c]||'?').join(' ')).join(' / ');}
+function morseDecode(t){t=t.trim();if(!t)return'';return t.split(/\s*\/\s*/).map(w=>w.split(/\s+/).map(s=>REVERSE_MORSE[s]||'?').join('')).join(' ');}
+
+// Hex,Binary,Atbash,URL,Base32
+function hexEncode(s){return Array.from(new TextEncoder().encode(s)).map(b=>b.toString(16).padStart(2,'0')).join('');}
+function hexDecode(s){try{return new TextDecoder().decode(Uint8Array.from(s.match(/.{1,2}/g).map(h=>parseInt(h,16))));}catch(e){return'خطا';}}
+function binaryEncode(s){return Array.from(new TextEncoder().encode(s)).map(b=>b.toString(2).padStart(8,'0')).join(' ');}
+function binaryDecode(s){try{return new TextDecoder().decode(Uint8Array.from(s.split(' ').map(b=>parseInt(b,2))));}catch(e){return'خطا';}}
+function atbash(s){return s.split('').map(c=>{if(c>='A'&&c<='Z')return String.fromCharCode(90-(c.charCodeAt(0)-65));if(c>='a'&&c<='z')return String.fromCharCode(122-(c.charCodeAt(0)-97));return c;}).join('');}
+function urlEncode(s){return encodeURIComponent(s);}
+function urlDecode(s){try{return decodeURIComponent(s);}catch(e){return'خطا';}}
+function base32Encode(s){const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';const bytes=Array.from(new TextEncoder().encode(s));let bits=0,value=0,output='';for(const b of bytes){value=(value<<8)|b;bits+=8;while(bits>=5){output+=chars[(value>>(bits-5))&31];bits-=5;}}if(bits>0)output+=chars[(value<<(5-bits))&31];return output;}
+function base32Decode(s){const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits=0,value=0,output=[];s=s.replace(/=+$/,'').toUpperCase();for(const c of s){const idx=chars.indexOf(c);if(idx===-1)continue;value=(value<<5)|idx;bits+=5;if(bits>=8){output.push((value>>(bits-8))&255);bits-=8;output.push((value >> (bits - 8)) & 255);
+bits -= 8;
+}}
+return new TextDecoder().decode(new Uint8Array(output));
+}
+
+// نمایش/مخفی کردن تنظیمات Caesar
+algoEl.addEventListener('change', () => {
+  caesarSettings.style.display = algoEl.value === 'caesar' ? 'block' : 'none';
+  previewHint.textContent = {
+    base64: 'Base64 متن را به رشتهٔ ایمن تبدیل می‌کند.',
+    caesar: 'Caesar: حروف لاتین شیفت داده می‌شوند.',
+    rot13: 'ROT13: حالت خاص Caesar با شیفت 13.',
+    morse: 'Morse: فاصله بین حروف و / بین کلمات.',
+    reverse: 'Reverse: معکوس‌سازی رشته.',
+    hex: 'Hex: تبدیل به هگزادسیمال.',
+    binary: 'Binary: تبدیل به باینری.',
+    atbash: 'Atbash: رمزگذاری آت‌بَش.',
+    url: 'URL Encode/Decode',
+    base32: 'Base32: رمزگذاری امن مشابه Base64'
+  }[algoEl.value] || '';
+});
+
+// تابع اصلی تبدیل
+function transform(mode){
+  const algo = algoEl.value;
+  const text = inputEl.value || '';
+  let result = '';
+  try{
+    switch(algo){
+      case 'base64': result = mode==='encode'?base64Encode(text):base64Decode(text); break;
+      case 'caesar': const s=parseInt(shiftEl.value)||0; result = mode==='encode'?caesarEncode(text,s):caesarDecode(text,s); break;
+      case 'rot13': result = rot13(text); break;
+      case 'morse': result = mode==='encode'?morseEncode(text):morseDecode(text); break;
+      case 'reverse': result = reverseText(text); break;
+      case 'hex': result = mode==='encode'?hexEncode(text):hexDecode(text); break;
+      case 'binary': result = mode==='encode'?binaryEncode(text):binaryDecode(text); break;
+      case 'atbash': result = atbash(text); break;
+      case 'url': result = mode==='encode'?urlEncode(text):urlDecode(text); break;
+      case 'base32': result = mode==='encode'?base32Encode(text):base32Decode(text); break;
+      default: result='الگوریتم پشتیبانی نشده';
+    }
+  }catch(e){ result='خطا: '+(e.message||e); }
+  outputEl.textContent = result;
+  return result;
+}
+
+// دکمه‌ها
+encodeBtn.addEventListener('click',()=>transform('encode'));
+decodeBtn.addEventListener('click',()=>transform('decode'));
+
+copyBtn.addEventListener('click', async ()=>{
+  const txt = outputEl.textContent || '';
+  try{ await navigator.clipboard.writeText(txt); copyBtn.textContent='کپی شد'; setTimeout(()=>copyBtn.textContent='کپی خروجی',1200); }
+  catch(e){ copyBtn.textContent='کپی ناموفق'; setTimeout(()=>copyBtn.textContent='کپی خروجی',1200); }
+});
+
+downloadBtn.addEventListener('click', ()=>{
+  const txt = outputEl.textContent || '';
+  const blob = new Blob([txt],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='crypto-output.txt'; document.body.appendChild(a); a.click(); a.remove();
+});
+
+swapBtn.addEventListener('click', ()=>{
+  const o=outputEl.textContent||'',i=inputEl.value||''; inputEl.value=o; outputEl.textContent=i;
+});
+
+clearBtn.addEventListener('click',()=>{ inputEl.value=''; outputEl.textContent=''; });
+
+// مثال‌ها
+examples[0].addEventListener('click',()=>inputEl.value='Hello');
+examples[1].addEventListener('click',()=>inputEl.value='سلام دنیا');
+examples[2].addEventListener('click',()=>inputEl.value='https://open-qr-code.netlify.app');
+
+// کلیدهای میانبر
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey && e.key==='Enter' && !e.shiftKey){ e.preventDefault(); transform('encode'); }
+  if(e.ctrlKey && e.shiftKey && e.key==='Enter'){ e.preventDefault(); transform('decode'); }
+});
+
+// کلیک روی خروجی
+outputEl.addEventListener('click',()=>{ if(!outputEl.textContent) transform('encode'); });
+</script>
+</body>
+      </html>
